@@ -9,6 +9,8 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: .
 
     steps:
       - name: Checkout repository
@@ -28,31 +30,31 @@ jobs:
 
       - name: Run neuro-symbolic and physics pytest suite
         run: |
-          pytest -v tests/test_neurosymbolic_twin.py
+          python -m pytest -v tests/test_neurosymbolic_twin.py
 
       - name: Validate demo_scenarios.json schema and size
         run: |
-          python -c "
+          python - << 'EOF'
           import json
           from pathlib import Path
           from src.proposal_engine import validate_proposal_schema
 
-          p = Path('experiments/results/demo_scenarios.json')
-          assert p.exists(), 'Missing experiments/results/demo_scenarios.json'
+          p = Path("experiments/results/demo_scenarios.json")
+          assert p.exists(), "Missing experiments/results/demo_scenarios.json"
           size_bytes = p.stat().st_size
-          assert size_bytes < 80_000, f'demo_scenarios.json exceeds 80KB: {size_bytes}'
+          assert size_bytes < 80_000, f"demo_scenarios.json exceeds 80KB: {size_bytes}"
 
-          data = json.loads(p.read_text(encoding='utf-8'))
-          assert len(data['benchmark_summary']) == 4
-          assert len(data['scenarios']) == 4
+          data = json.loads(p.read_text(encoding="utf-8"))
+          assert len(data["benchmark_summary"]) == 4
+          assert len(data["scenarios"]) == 4
 
-          by_method = {r['method']: r for r in data['benchmark_summary']}
-          assert by_method['SHACL-Masked PPO']['shacl_violation_steps'] == 0
-          assert by_method['Human-Override Run']['shacl_violation_steps'] == 0
+          by_method = {r["method"]: r for r in data["benchmark_summary"]}
+          assert by_method["SHACL-Masked PPO"]["shacl_violation_steps"] == 0
+          assert by_method["Human-Override Run"]["shacl_violation_steps"] == 0
 
-          for sc in data['scenarios']:
-              validate_proposal_schema(sc['explainable_proposal'])
-              assert sc['explainable_proposal']['neuro_symbolic_audit']['shacl_compliant'] is True
+          for sc in data["scenarios"]:
+              validate_proposal_schema(sc["explainable_proposal"])
+              assert sc["explainable_proposal"]["neuro_symbolic_audit"]["shacl_compliant"] is True
 
-          print(f'CI Artifact Audit PASSED: {size_bytes / 1024:.2f} KB, 4 scenarios, 0% masked violations.')
-          "
+          print(f"CI Artifact Audit PASSED: {size_bytes / 1024:.2f} KB, 4 scenarios, 0% masked violations.")
+          EOF
