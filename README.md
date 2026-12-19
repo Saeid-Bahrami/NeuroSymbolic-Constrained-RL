@@ -150,7 +150,7 @@ All metrics below were measured via `python experiments/run_benchmark.py --seed 
 python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # Linux/macOS:        source .venv/bin/activate
-pip install "torch>=2.6.0,<3.0.0" --index-url [https://download.pytorch.org/whl/cpu](https://download.pytorch.org/whl/cpu)
+pip install "torch>=2.6.0,<3.0.0" --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 
 # 2. Run the verification suite
