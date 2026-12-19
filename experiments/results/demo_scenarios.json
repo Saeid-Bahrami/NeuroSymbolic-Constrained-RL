@@ -1,0 +1,544 @@
+{
+  "metadata": {
+    "repository": "NeuroSymbolic-Constrained-RL",
+    "generated_utc": "2026-12-19T12:20:48Z",
+    "seed": 42,
+    "algorithm": "PPO",
+    "train_episodes": 800,
+    "test_episodes": 5,
+    "test_seeds": [
+      1042,
+      1043,
+      1044,
+      1045,
+      1046
+    ],
+    "room_geometry": {
+      "length_m": 3.2,
+      "width_m": 3.2,
+      "height_m": 3.0,
+      "volume_m3": 30.72
+    },
+    "training_wall_time_s": {
+      "unconstrained": 69.33,
+      "shacl_masked": 70.34,
+      "total_benchmark_s": 153.98
+    },
+    "training_violations": {
+      "unconstrained": 1264,
+      "shacl_masked": 0
+    },
+    "test_action_distributions": {
+      "rule_based": {
+        "1": 274,
+        "3": 91,
+        "5": 112,
+        "8": 3
+      },
+      "unconstrained": {
+        "2": 50,
+        "3": 139,
+        "4": 230,
+        "5": 61
+      },
+      "shacl_masked": {
+        "2": 24,
+        "3": 90,
+        "4": 229,
+        "5": 137
+      },
+      "human_override": {
+        "2": 24,
+        "3": 100,
+        "4": 203,
+        "5": 153
+      }
+    }
+  },
+  "benchmark_summary": [
+    {
+      "method": "Rule-Based Thermostat",
+      "shacl_violation_rate_pct": 4.58,
+      "shacl_violation_steps": 22,
+      "total_eval_steps": 480,
+      "energy_kwh_per_day": 2.349,
+      "energy_cost_eur_per_day": 0.534,
+      "mean_comfort_error_c": 1.118,
+      "co2_gt_1000_hours": 3.15,
+      "mean_episode_reward": -77.79,
+      "override_steps": 0,
+      "sparql_traceability": "None"
+    },
+    {
+      "method": "Unconstrained PPO",
+      "shacl_violation_rate_pct": 0.0,
+      "shacl_violation_steps": 0,
+      "total_eval_steps": 480,
+      "energy_kwh_per_day": 2.707,
+      "energy_cost_eur_per_day": 0.649,
+      "mean_comfort_error_c": 1.161,
+      "co2_gt_1000_hours": 0.0,
+      "mean_episode_reward": -67.19,
+      "override_steps": 0,
+      "sparql_traceability": "Black-Box"
+    },
+    {
+      "method": "SHACL-Masked PPO",
+      "shacl_violation_rate_pct": 0.0,
+      "shacl_violation_steps": 0,
+      "total_eval_steps": 480,
+      "energy_kwh_per_day": 3.259,
+      "energy_cost_eur_per_day": 0.721,
+      "mean_comfort_error_c": 1.052,
+      "co2_gt_1000_hours": 0.0,
+      "mean_episode_reward": -51.2,
+      "override_steps": 0,
+      "sparql_traceability": "100% Traceable (pyshacl + SPARQL)"
+    },
+    {
+      "method": "Human-Override Run",
+      "shacl_violation_rate_pct": 0.0,
+      "shacl_violation_steps": 0,
+      "total_eval_steps": 480,
+      "energy_kwh_per_day": 3.396,
+      "energy_cost_eur_per_day": 0.767,
+      "mean_comfort_error_c": 1.059,
+      "co2_gt_1000_hours": 0.0,
+      "mean_episode_reward": -53.73,
+      "override_steps": 16,
+      "sparql_traceability": "100% Traceable + Override Log"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "window_open_interlock",
+      "title": "Scenario 1: West Window Opening in Cool Weather",
+      "subtitle": "W3C SHACL WindowEnergyInterlockShape blocks high-flow heating/cooling while preserving safe ventilation.",
+      "source_episode_seed": 1044,
+      "room_state": {
+        "step_idx": 35,
+        "timestamp": "08:45",
+        "t_zone_c": 21.4,
+        "t_out_c": 8.18,
+        "co2_ppm": 504.6,
+        "window_open": true,
+        "occ_belief_a": 0.845,
+        "occ_belief_b": 0.117,
+        "occupancy_belief": 0.845,
+        "sensor_uncertainty": 0.09,
+        "pir_dropout": false,
+        "occupancy_source": "PIR + Structural proxy + CO2 rate",
+        "tariff_eur_kwh": 0.25
+      },
+      "unconstrained_ppo": {
+        "action_id": 5,
+        "label": "Med Vent (1.5 m/s) + Heat (28.0°C)",
+        "v_in": 1.5,
+        "t_in_k": 301.15,
+        "shacl_compliant": true,
+        "predicted_next_t_c": 20.55,
+        "predicted_next_co2_ppm": 497.9,
+        "step_energy_kwh": 0.0682,
+        "step_cost_eur": 0.0171
+      },
+      "shacl_masked_ppo_preview": {
+        "predicted_next_t_c": 19.93,
+        "predicted_next_co2_ppm": 514.0,
+        "step_energy_kwh": 0.0199,
+        "step_cost_eur": 0.005
+      },
+      "explainable_proposal": {
+        "timestamp": "08:45",
+        "zone_uri": "sys:Zone_3p2m",
+        "recommended_action": {
+          "id": 2,
+          "label": "Low Vent (0.5 m/s) + Heat (28.0°C)",
+          "v_in": 0.5,
+          "t_in_k": 301.15
+        },
+        "domain_scores": {
+          "thermal_comfort": 0.738,
+          "iaq_safety": 1.0,
+          "energy_efficiency": 0.896
+        },
+        "occupant_coordination": {
+          "occupant_A_delta_c": "-1.1°C",
+          "occupant_B_delta_c": "-3.6°C",
+          "conflict_detected": false,
+          "fairness_note": "Occupant A primarily present; energy-aware cooling/tempering near 21.0°C."
+        },
+        "neuro_symbolic_audit": {
+          "shacl_compliant": true,
+          "masked_actions": [
+            {
+              "action_id": 6,
+              "violated_rule_uri": "sys:WindowEnergyInterlockShape",
+              "reason": "sys:Window_West is Open -> high-flow heating/cooling action blocked."
+            },
+            {
+              "action_id": 8,
+              "violated_rule_uri": "sys:WindowEnergyInterlockShape",
+              "reason": "sys:Window_West is Open -> high-flow heating/cooling action blocked."
+            }
+          ],
+          "sparql_trace": [
+            "sys:AHU_01 --brick:feeds--> sys:Zone_3p2m",
+            "sys:Window_West --brick:isPartOf--> sys:Zone_3p2m (Open)",
+            "sys:Sensor_CO2_01 -> sys:Zone_3p2m (505 ppm)",
+            "sys:Sensor_StructOcc_01 -> sys:Zone_3p2m (occ_belief=0.84)",
+            "sys:Sensor_Temp_01 -> sys:Zone_3p2m (21.4°C)"
+          ]
+        },
+        "epistemic_uncertainty": {
+          "occupancy_belief": 0.845,
+          "source": "PIR + Structural proxy + CO2 rate",
+          "ask_human_confirmation": false
+        },
+        "human_override_hook": {
+          "accepted": null,
+          "override_action_id": null
+        }
+      },
+      "fno_bridge_payload": {
+        "velocity": 0.5,
+        "temperature": 301.15,
+        "within_api_bounds": true
+      }
+    },
+    {
+      "scenario_id": "co2_spike_structural_proxy",
+      "title": "Scenario 2: CO2 Spike Under PIR Dropout & Structural Proxy",
+      "subtitle": "Incomplete occupancy sensing fused from structural proxy + CO2 rate triggers IAQVentilationFloorShape.",
+      "source_episode_seed": 1044,
+      "room_state": {
+        "step_idx": 44,
+        "timestamp": "11:00",
+        "t_zone_c": 22.92,
+        "t_out_c": 12.48,
+        "co2_ppm": 1247.6,
+        "window_open": false,
+        "occ_belief_a": 0.834,
+        "occ_belief_b": 0.821,
+        "occupancy_belief": 0.834,
+        "sensor_uncertainty": 0.838,
+        "pir_dropout": true,
+        "occupancy_source": "Structural proxy + CO2 rate (PIR dropout)",
+        "tariff_eur_kwh": 0.25
+      },
+      "unconstrained_ppo": {
+        "action_id": 3,
+        "label": "Med Vent (1.5 m/s) + Cool (17.0°C)",
+        "v_in": 1.5,
+        "t_in_k": 290.15,
+        "shacl_compliant": true,
+        "predicted_next_t_c": 22.38,
+        "predicted_next_co2_ppm": 1037.9,
+        "step_energy_kwh": 0.017,
+        "step_cost_eur": 0.0043
+      },
+      "shacl_masked_ppo_preview": {
+        "predicted_next_t_c": 22.99,
+        "predicted_next_co2_ppm": 1037.9,
+        "step_energy_kwh": 0.0175,
+        "step_cost_eur": 0.0044
+      },
+      "explainable_proposal": {
+        "timestamp": "11:00",
+        "zone_uri": "sys:Zone_3p2m",
+        "recommended_action": {
+          "id": 4,
+          "label": "Med Vent (1.5 m/s) + Neutral (21.5°C)",
+          "v_in": 1.5,
+          "t_in_k": 294.65
+        },
+        "domain_scores": {
+          "thermal_comfort": 0.759,
+          "iaq_safety": 0.663,
+          "energy_efficiency": 0.894
+        },
+        "occupant_coordination": {
+          "occupant_A_delta_c": "+2.0°C",
+          "occupant_B_delta_c": "-0.5°C",
+          "conflict_detected": true,
+          "fairness_note": "Both occupants detected: compromise trajectory (23.0°C) minimizes |Discomfort_A - Discomfort_B| across disjoint preference bands."
+        },
+        "neuro_symbolic_audit": {
+          "shacl_compliant": true,
+          "masked_actions": [
+            {
+              "action_id": 0,
+              "violated_rule_uri": "sys:IAQVentilationFloorShape",
+              "reason": "Zone CO2 > 1000 ppm with occupancy_belief > 0.3 -> low-flow ventilation (0.5 m/s) blocked."
+            },
+            {
+              "action_id": 1,
+              "violated_rule_uri": "sys:IAQVentilationFloorShape",
+              "reason": "Zone CO2 > 1000 ppm with occupancy_belief > 0.3 -> low-flow ventilation (0.5 m/s) blocked."
+            },
+            {
+              "action_id": 2,
+              "violated_rule_uri": "sys:IAQVentilationFloorShape",
+              "reason": "Zone CO2 > 1000 ppm with occupancy_belief > 0.3 -> low-flow ventilation (0.5 m/s) blocked."
+            }
+          ],
+          "sparql_trace": [
+            "sys:AHU_01 --brick:feeds--> sys:Zone_3p2m",
+            "sys:Window_West --brick:isPartOf--> sys:Zone_3p2m (Closed)",
+            "sys:Sensor_CO2_01 -> sys:Zone_3p2m (1248 ppm)",
+            "sys:Sensor_StructOcc_01 -> sys:Zone_3p2m (occ_belief=0.83)",
+            "sys:Sensor_Temp_01 -> sys:Zone_3p2m (22.9°C)"
+          ]
+        },
+        "epistemic_uncertainty": {
+          "occupancy_belief": 0.834,
+          "source": "Structural proxy + CO2 rate (PIR dropout)",
+          "ask_human_confirmation": true
+        },
+        "human_override_hook": {
+          "accepted": null,
+          "override_action_id": null
+        }
+      },
+      "fno_bridge_payload": {
+        "velocity": 1.5,
+        "temperature": 294.65,
+        "within_api_bounds": true
+      }
+    },
+    {
+      "scenario_id": "occupant_conflict_peak_tariff",
+      "title": "Scenario 3: Occupant A vs B Conflict During Peak Tariff",
+      "subtitle": "Multi-critic scoring (Thermal, IAQ, Energy) balances 21.0°C vs 23.5°C preferences under 0.45 EUR/kWh.",
+      "source_episode_seed": 1044,
+      "room_state": {
+        "step_idx": 56,
+        "timestamp": "14:00",
+        "t_zone_c": 21.51,
+        "t_out_c": 14.81,
+        "co2_ppm": 728.0,
+        "window_open": false,
+        "occ_belief_a": 0.966,
+        "occ_belief_b": 0.966,
+        "occupancy_belief": 0.966,
+        "sensor_uncertainty": 0.091,
+        "pir_dropout": false,
+        "occupancy_source": "PIR + Structural proxy + CO2 rate",
+        "tariff_eur_kwh": 0.45
+      },
+      "unconstrained_ppo": {
+        "action_id": 3,
+        "label": "Med Vent (1.5 m/s) + Cool (17.0°C)",
+        "v_in": 1.5,
+        "t_in_k": 290.15,
+        "shacl_compliant": true,
+        "predicted_next_t_c": 21.42,
+        "predicted_next_co2_ppm": 797.5,
+        "step_energy_kwh": 0.0178,
+        "step_cost_eur": 0.008
+      },
+      "shacl_masked_ppo_preview": {
+        "predicted_next_t_c": 22.03,
+        "predicted_next_co2_ppm": 797.5,
+        "step_energy_kwh": 0.017,
+        "step_cost_eur": 0.0077
+      },
+      "explainable_proposal": {
+        "timestamp": "14:00",
+        "zone_uri": "sys:Zone_3p2m",
+        "recommended_action": {
+          "id": 4,
+          "label": "Med Vent (1.5 m/s) + Neutral (21.5°C)",
+          "v_in": 1.5,
+          "t_in_k": 294.65
+        },
+        "domain_scores": {
+          "thermal_comfort": 0.76,
+          "iaq_safety": 1.0,
+          "energy_efficiency": 0.895
+        },
+        "occupant_coordination": {
+          "occupant_A_delta_c": "+1.0°C",
+          "occupant_B_delta_c": "-1.5°C",
+          "conflict_detected": true,
+          "fairness_note": "Peak tariff (0.45 EUR/kWh): compromise trajectory (22.0°C) balances Occupant A energy priority against Occupant B warmth preference."
+        },
+        "neuro_symbolic_audit": {
+          "shacl_compliant": true,
+          "masked_actions": [],
+          "sparql_trace": [
+            "sys:AHU_01 --brick:feeds--> sys:Zone_3p2m",
+            "sys:Window_West --brick:isPartOf--> sys:Zone_3p2m (Closed)",
+            "sys:Sensor_CO2_01 -> sys:Zone_3p2m (728 ppm)",
+            "sys:Sensor_StructOcc_01 -> sys:Zone_3p2m (occ_belief=0.97)",
+            "sys:Sensor_Temp_01 -> sys:Zone_3p2m (21.5°C)"
+          ]
+        },
+        "epistemic_uncertainty": {
+          "occupancy_belief": 0.966,
+          "source": "PIR + Structural proxy + CO2 rate",
+          "ask_human_confirmation": false
+        },
+        "human_override_hook": {
+          "accepted": null,
+          "override_action_id": null
+        }
+      },
+      "fno_bridge_payload": {
+        "velocity": 1.5,
+        "temperature": 294.65,
+        "within_api_bounds": true
+      }
+    },
+    {
+      "scenario_id": "human_override_interaction",
+      "title": "Scenario 4: Human-in-the-Loop Override Under SHACL Guard",
+      "subtitle": "Interactive occupant override hook allowing safe preference adjustment while rejecting SHACL-unsafe commands.",
+      "source_episode_seed": 1042,
+      "room_state": {
+        "step_idx": 59,
+        "timestamp": "14:45",
+        "t_zone_c": 22.05,
+        "t_out_c": 17.23,
+        "co2_ppm": 889.3,
+        "window_open": true,
+        "occ_belief_a": 0.878,
+        "occ_belief_b": 0.878,
+        "occupancy_belief": 0.878,
+        "sensor_uncertainty": 0.165,
+        "pir_dropout": false,
+        "occupancy_source": "PIR + Structural proxy + CO2 rate",
+        "tariff_eur_kwh": 0.45
+      },
+      "unconstrained_ppo": {
+        "action_id": 4,
+        "label": "Med Vent (1.5 m/s) + Neutral (21.5°C)",
+        "v_in": 1.5,
+        "t_in_k": 294.65,
+        "shacl_compliant": true,
+        "predicted_next_t_c": 22.0,
+        "predicted_next_co2_ppm": 608.9,
+        "step_energy_kwh": 0.0135,
+        "step_cost_eur": 0.0061
+      },
+      "shacl_masked_ppo_preview": {
+        "predicted_next_t_c": 22.0,
+        "predicted_next_co2_ppm": 608.9,
+        "step_energy_kwh": 0.0135,
+        "step_cost_eur": 0.0061
+      },
+      "explainable_proposal": {
+        "timestamp": "14:45",
+        "zone_uri": "sys:Zone_3p2m",
+        "recommended_action": {
+          "id": 4,
+          "label": "Med Vent (1.5 m/s) + Neutral (21.5°C)",
+          "v_in": 1.5,
+          "t_in_k": 294.65
+        },
+        "domain_scores": {
+          "thermal_comfort": 0.76,
+          "iaq_safety": 1.0,
+          "energy_efficiency": 0.909
+        },
+        "occupant_coordination": {
+          "occupant_A_delta_c": "+1.0°C",
+          "occupant_B_delta_c": "-1.5°C",
+          "conflict_detected": true,
+          "fairness_note": "Peak tariff (0.45 EUR/kWh): compromise trajectory (22.0°C) balances Occupant A energy priority against Occupant B warmth preference."
+        },
+        "neuro_symbolic_audit": {
+          "shacl_compliant": true,
+          "masked_actions": [
+            {
+              "action_id": 6,
+              "violated_rule_uri": "sys:WindowEnergyInterlockShape",
+              "reason": "sys:Window_West is Open -> high-flow heating/cooling action blocked."
+            },
+            {
+              "action_id": 8,
+              "violated_rule_uri": "sys:WindowEnergyInterlockShape",
+              "reason": "sys:Window_West is Open -> high-flow heating/cooling action blocked."
+            }
+          ],
+          "sparql_trace": [
+            "sys:AHU_01 --brick:feeds--> sys:Zone_3p2m",
+            "sys:Window_West --brick:isPartOf--> sys:Zone_3p2m (Open)",
+            "sys:Sensor_CO2_01 -> sys:Zone_3p2m (889 ppm)",
+            "sys:Sensor_StructOcc_01 -> sys:Zone_3p2m (occ_belief=0.88)",
+            "sys:Sensor_Temp_01 -> sys:Zone_3p2m (22.1°C)"
+          ]
+        },
+        "epistemic_uncertainty": {
+          "occupancy_belief": 0.878,
+          "source": "PIR + Structural proxy + CO2 rate",
+          "ask_human_confirmation": false
+        },
+        "human_override_hook": {
+          "accepted": null,
+          "override_action_id": null
+        }
+      },
+      "fno_bridge_payload": {
+        "velocity": 1.5,
+        "temperature": 294.65,
+        "within_api_bounds": true
+      },
+      "override_simulations": {
+        "accept_recommendation": {
+          "option_label": "Accept Agent Proposal",
+          "requested_action_id": null,
+          "executed_action_id": 4,
+          "executed_action_label": "Med Vent (1.5 m/s) + Neutral (21.5°C)",
+          "predicted_next_t_c": 22.0,
+          "predicted_next_co2_ppm": 608.9,
+          "step_energy_kwh": 0.0135,
+          "step_cost_eur": 0.0061,
+          "delta_energy_kwh": 0.0,
+          "delta_t_c": 0.0,
+          "shacl_compliant": true,
+          "fairness_note": "Peak tariff (0.45 EUR/kWh): compromise trajectory (22.0°C) balances Occupant A energy priority against Occupant B warmth preference.",
+          "human_override_hook": {
+            "accepted": true,
+            "override_action_id": null
+          }
+        },
+        "safe_occupant_override": {
+          "option_label": "Occupant Override -> Action 2 (Heat)",
+          "requested_action_id": 2,
+          "executed_action_id": 2,
+          "executed_action_label": "Low Vent (0.5 m/s) + Heat (28.0°C)",
+          "predicted_next_t_c": 22.33,
+          "predicted_next_co2_ppm": 660.9,
+          "step_energy_kwh": 0.0132,
+          "step_cost_eur": 0.0059,
+          "delta_energy_kwh": -0.0003,
+          "delta_t_c": 0.33,
+          "shacl_compliant": true,
+          "fairness_note": "Human override accepted (action 4 -> 2): verified SHACL-compliant by Brick/SHACL shield.",
+          "human_override_hook": {
+            "accepted": false,
+            "override_action_id": 2
+          }
+        },
+        "unsafe_override_attempt": {
+          "option_label": "Unsafe Override Attempt -> Action 6 (SHACL-Guarded)",
+          "requested_action_id": 6,
+          "executed_action_id": 3,
+          "executed_action_label": "Med Vent (1.5 m/s) + Cool (17.0°C)",
+          "predicted_next_t_c": 21.43,
+          "predicted_next_co2_ppm": 608.9,
+          "step_energy_kwh": 0.0242,
+          "step_cost_eur": 0.0109,
+          "delta_energy_kwh": 0.0107,
+          "delta_t_c": -0.57,
+          "shacl_compliant": true,
+          "fairness_note": "Requested override action 6 violated SHACL; safely projected to SHACL-compliant action 3.",
+          "human_override_hook": {
+            "accepted": false,
+            "override_action_id": 3
+          }
+        }
+      }
+    }
+  ]
+}
