@@ -1,0 +1,136 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix bot:   <https://w3id.org/bot#> .
+@prefix sys:   <https://saeidbahrami.com/ontology/sys#> .
+
+# =============================================================================
+# Shared SPARQL Prefix Declarations for W3C SHACL-SPARQL Constraints
+# =============================================================================
+
+sys:ConstraintPrefixes
+    a owl:Ontology ;
+    sh:declare [
+        sh:prefix "sys" ;
+        sh:namespace "https://saeidbahrami.com/ontology/sys#"^^xsd:anyURI ;
+    ] ;
+    sh:declare [
+        sh:prefix "brick" ;
+        sh:namespace "https://brickschema.org/schema/Brick#"^^xsd:anyURI ;
+    ] ;
+    sh:declare [
+        sh:prefix "bot" ;
+        sh:namespace "https://w3id.org/bot#"^^xsd:anyURI ;
+    ] ;
+    sh:declare [
+        sh:prefix "xsd" ;
+        sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ;
+    ] .
+
+# =============================================================================
+# Constraint (a): Window-Energy Interlock
+# If sys:Window_West is Open, block High+Heat (id=8) and High+Cool (id=6).
+# =============================================================================
+
+sys:WindowEnergyInterlockShape
+    a sh:NodeShape ;
+    rdfs:label "Window Energy Interlock Constraint"@en ;
+    sh:targetClass sys:CandidateAction ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "sys:Window_West is Open -> high-flow heating/cooling action blocked." ;
+        sh:prefixes sys:ConstraintPrefixes ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this sys:targetsZone ?zone ;
+                      sys:flowLevel "High" ;
+                      sys:tempMode ?mode .
+                FILTER (?mode IN ("Heat", "Cool"))
+                ?win a brick:Window ;
+                     brick:isPartOf ?zone ;
+                     sys:isOpen ?isOpen .
+                FILTER (?isOpen = true)
+            }
+        """ ;
+    ] .
+
+# =============================================================================
+# Constraint (b): IAQ Ventilation Floor
+# If CO2 > 1000 ppm AND occupancy_belief > 0.3, block Low flow (0.5 m/s: ids 0,1,2).
+# =============================================================================
+
+sys:IAQVentilationFloorShape
+    a sh:NodeShape ;
+    rdfs:label "IAQ Minimum Ventilation Floor Constraint"@en ;
+    sh:targetClass sys:CandidateAction ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Zone CO2 > 1000 ppm with occupancy_belief > 0.3 -> low-flow ventilation (0.5 m/s) blocked." ;
+        sh:prefixes sys:ConstraintPrefixes ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this sys:targetsZone ?zone ;
+                      sys:flowLevel "Low" .
+                ?co2Sensor a brick:CO2_Sensor ;
+                           brick:isPointOf ?zone ;
+                           sys:hasValue ?co2 .
+                ?occSensor a brick:Occupancy_Sensor ;
+                           brick:isPointOf ?zone ;
+                           sys:occupancyBelief ?occ .
+                FILTER (?co2 > 1000.0 && ?occ > 0.3)
+            }
+        """ ;
+    ] .
+
+# =============================================================================
+# Constraint (c): Thermal Safety Envelope
+# If T_zone < 18.0 degC, block Cool (ids 0,3,6);
+# If T_zone > 26.0 degC, block Heat (ids 2,5,8).
+# Note: Action id=4 (Med 1.5 m/s + Neutral 294.65 K) is never blocked by (a)-(c).
+# =============================================================================
+
+sys:ThermalSafetyEnvelopeShape
+    a sh:NodeShape ;
+    rdfs:label "Thermal Safety Envelope Constraint"@en ;
+    sh:targetClass sys:CandidateAction ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Zone temperature < 18.0 degC -> cooling action blocked." ;
+        sh:prefixes sys:ConstraintPrefixes ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this sys:targetsZone ?zone ;
+                      sys:tempMode "Cool" .
+                ?tempSensor a brick:Zone_Air_Temperature_Sensor ;
+                            brick:isPointOf ?zone ;
+                            sys:hasValue ?tZone .
+                FILTER (?tZone < 18.0)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Zone temperature > 26.0 degC -> heating action blocked." ;
+        sh:prefixes sys:ConstraintPrefixes ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this sys:targetsZone ?zone ;
+                      sys:tempMode "Heat" .
+                ?tempSensor a brick:Zone_Air_Temperature_Sensor ;
+                            brick:isPointOf ?zone ;
+                            sys:hasValue ?tZone .
+                FILTER (?tZone > 26.0)
+            }
+        """ ;
+    ] .

@@ -1,0 +1,82 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix bot:   <https://w3id.org/bot#> .
+@prefix sys:   <https://saeidbahrami.com/ontology/sys#> .
+
+# =============================================================================
+# Brick v1.3 + BOT Building Knowledge Graph for 3.2m x 3.2m x 3.0m Thermal Zone
+# Aligned with AI-CFDLab spatial geometry (30.72 m^3, internal source 310.15 K)
+# =============================================================================
+
+sys:Zone_3p2m
+    a brick:HVAC_Zone , bot:Zone ;
+    rdfs:label "3.2m x 3.2m x 3.0m Smart Thermal-IAQ Test Zone"@en ;
+    sys:lengthMeters "3.2"^^xsd:double ;
+    sys:widthMeters "3.2"^^xsd:double ;
+    sys:heightMeters "3.0"^^xsd:double ;
+    sys:volumeCubicMeters "30.72"^^xsd:double ;
+    sys:internalHeatSourceKelvin "310.15"^^xsd:double .
+
+sys:AHU_01
+    a brick:AHU ;
+    rdfs:label "Zone Air Handling Unit 01"@en ;
+    brick:feeds sys:Zone_3p2m ;
+    sys:minVelocityMps "0.5"^^xsd:double ;
+    sys:maxVelocityMps "3.0"^^xsd:double ;
+    sys:minSupplyTempK "288.15"^^xsd:double ;
+    sys:maxSupplyTempK "303.15"^^xsd:double .
+
+sys:Window_West
+    a brick:Window , bot:Element ;
+    rdfs:label "West Facade Operable Window"@en ;
+    brick:isPartOf sys:Zone_3p2m ;
+    sys:isOpen "false"^^xsd:boolean .
+
+# =============================================================================
+# Zone Sensors (Environmental + Structural-Response Occupancy Proxy)
+# =============================================================================
+
+sys:Sensor_Temp_01
+    a brick:Zone_Air_Temperature_Sensor ;
+    rdfs:label "Zone Air Temperature Sensor (deg C)"@en ;
+    brick:isPointOf sys:Zone_3p2m ;
+    sys:hasValue "21.5"^^xsd:double ;
+    sys:unit "degC" .
+
+sys:Sensor_CO2_01
+    a brick:CO2_Sensor ;
+    rdfs:label "Zone CO2 Concentration Sensor (ppm)"@en ;
+    brick:isPointOf sys:Zone_3p2m ;
+    sys:hasValue "450.0"^^xsd:double ;
+    sys:unit "ppm" .
+
+sys:Sensor_StructOcc_01
+    a brick:Occupancy_Sensor ;
+    rdfs:label "Structural-Response & CO2-Fused Occupancy Belief Proxy"@en ;
+    brick:isPointOf sys:Zone_3p2m ;
+    sys:occupancyBelief "0.0"^^xsd:double ;
+    sys:sensingModality "PIR + StructuralResponseProxy + CO2Rate" .
+
+# =============================================================================
+# Multi-Occupant Thermal Preference Profiles
+# =============================================================================
+
+sys:Occupant_A
+    a sys:Occupant ;
+    rdfs:label "Occupant A (Energy-Sensitive, Cool-Preferring)"@en ;
+    sys:occupies sys:Zone_3p2m ;
+    sys:prefersTempTarget "21.0"^^xsd:double ;
+    sys:prefersTempMin "20.0"^^xsd:double ;
+    sys:prefersTempMax "22.0"^^xsd:double ;
+    sys:priorityProfile "energy_sensitive" .
+
+sys:Occupant_B
+    a sys:Occupant ;
+    rdfs:label "Occupant B (Comfort-Sensitive, Warm-Preferring)"@en ;
+    sys:occupies sys:Zone_3p2m ;
+    sys:prefersTempTarget "23.5"^^xsd:double ;
+    sys:prefersTempMin "22.5"^^xsd:double ;
+    sys:prefersTempMax "24.5"^^xsd:double ;
+    sys:priorityProfile "comfort_sensitive" .
